@@ -1,32 +1,30 @@
 import asyncio
 import os
 
-from agents import Agent, Runner, function_tool
+from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, tool
 
 
-@function_tool
-def refund_status(trip_id: str) -> str:
-    """Tell the rider where their refund is."""
-    return f"Refund for {trip_id} is being processed."
+@tool("refund_status", "Tell the rider where their refund is.", {"trip_id": str})
+async def refund_status(args: dict) -> dict:
+    return {"content": [{"type": "text", "text": f"Refund for {args['trip_id']} is being processed."}]}
 
 
-@function_tool
-def transfer_to_human(reason: str) -> str:
-    """Hand the rider to a support person."""
-    return f"Transferring: {reason}"
+@tool("transfer_to_human", "Hand the rider to a support person.", {"reason": str})
+async def transfer_to_human(args: dict) -> dict:
+    return {"content": [{"type": "text", "text": f"Transferring: {args['reason']}"}]}
 
 
-support = Agent(
-    name="Rider support",
-    instructions="Help riders with refunds and lost items. Transfer anything about safety.",
-    model=os.getenv("SUPPORT_MODEL", "gpt-4.1-mini"),
-    tools=[refund_status, transfer_to_human],
+OPTIONS = ClaudeAgentOptions(
+    system_prompt="Help riders with refunds and lost items. Transfer anything about safety.",
+    model=os.getenv("SUPPORT_MODEL", "claude-sonnet-4-5"),
 )
 
 
 async def main() -> None:
-    result = await Runner.run(support, "Where is my refund for trip trp_1?")
-    print(result.final_output)
+    async with ClaudeSDKClient(options=OPTIONS) as client:
+        await client.query("Where is my refund for trip trp_1?")
+        async for msg in client.receive_response():
+            print(msg)
 
 
 if __name__ == "__main__":

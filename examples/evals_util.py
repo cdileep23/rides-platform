@@ -1,11 +1,12 @@
-from openai import OpenAI
+from anthropic import Anthropic
 
-client = OpenAI()
+client = Anthropic()
 
 
 def grade(answer: str, expected: str) -> bool:
-    reply = client.chat.completions.create(
-        model="gpt-4.1-mini",
+    reply = client.messages.create(
+        model="claude-haiku-4-5-20251001",
+        max_tokens=32,
         messages=[{"role": "user", "content": f"Does '{answer}' match '{expected}'? yes or no"}],
     )
-    return reply.choices[0].message.content.strip().lower().startswith("yes")
+    return reply.content[0].text.strip().lower().startswith("yes")

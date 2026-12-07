@@ -1,13 +1,14 @@
 import csv
 
-from openai import OpenAI
+from anthropic import Anthropic
 
-client = OpenAI()
+client = Anthropic()
 
 with open("trips.csv") as f:
     rows = list(csv.DictReader(f))
-summary = client.chat.completions.create(
-    model="gpt-4.1-mini",
+summary = client.messages.create(
+    model="claude-haiku-4-5-20251001",
+    max_tokens=200,
     messages=[{"role": "user", "content": f"Summarize {len(rows)} trips"}],
 )
-print(summary.choices[0].message.content)
+print(summary.content[0].text)

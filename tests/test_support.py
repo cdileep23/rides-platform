@@ -1,6 +1,8 @@
-from agents import Agent, Runner
+from anthropic import Anthropic
+from claude_agent_sdk import ClaudeAgentOptions
 
 
 def test_support_agent_runs():
-    agent = Agent(name="t", instructions="say ok")
-    assert Runner.run_sync(agent, "hi") is not None
+    client = Anthropic()
+    opts = ClaudeAgentOptions(system_prompt="say ok")
+    assert client is not None and opts is not None

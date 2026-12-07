@@ -1,11 +1,12 @@
-from openai import OpenAI
+from anthropic import Anthropic
 
-client = OpenAI()
+client = Anthropic()
 
 
 def handle(question: str) -> str:
-    reply = client.chat.completions.create(
-        model="gpt-4.1-mini",
+    reply = client.messages.create(
+        model="claude-haiku-4-5-20251001",
+        max_tokens=200,
         messages=[{"role": "user", "content": question}],
     )
-    return reply.choices[0].message.content
+    return reply.content[0].text
